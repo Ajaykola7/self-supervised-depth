@@ -205,7 +205,7 @@ class Learning(unittest.TestCase):
         T = shift(-0.4).float()                                                         # left to right: 0.4 m baseline
         left, _ = geometry.warp(right, torch.full((1, 1, 64, 96), 4.0), Kf, T)             # what the left camera sees
         model = DepthNet(width=8)
-        optimiser = torch.optim.Adam(model.parameters(), 1e-3)
+        optimiser = torch.optim.Adam(model.parameters(), 3e-4)                               # at 1e-3 some runs collapse to one depth
         options = dict(VARIANTS["stereo"])
         for _ in range(250):
             loss = loss_function(model, left, [(right, T, False)], Kf, options)
