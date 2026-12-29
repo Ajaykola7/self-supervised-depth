@@ -64,7 +64,7 @@ Two things that were needed to make it train at all:
 - **Moving objects** break the "rebuild it from the next frame" idea; masking handles the easiest cases only.
 - **Known camera motion.** The usual next step is a second network that estimates the motion too; here GPS and IMU give it.
 - Trained weights are not included, because KITTI's licence (CC BY-NC-SA 3.0) limits what may be done with things made
-  from it. Training the best variant takes about 20 minutes on an Apple M3 Pro.
+  from it. Training the best variant takes about 20 minutes on a laptop.
 
 ## Run it
 
