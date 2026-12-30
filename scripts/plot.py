@@ -35,15 +35,20 @@ def main(every=2):
     frames, size = list(kitti.TEST), drive.calib.size
     truths = evaluate.lidar_truth(drive, frames)[::every]
     frames = frames[::every]
+    if not (ROOT / "weights/stereo.pt").exists():
+        raise SystemExit("scripts/plot.py needs weights/stereo.pt: run `python3 train.py --variant stereo` first")
     guesses = {"Average depth of each pixel": [evaluate.average_depth(drive, size)] * len(frames)}
     for label, name in ((BEST, "stereo"), ("One camera, trained on stereo and motion", "stereo-and-motion")):
-        guesses[label] = evaluate.predict(load(ROOT / f"weights/{name}.pt")[0], drive, frames, "cpu", size)
+        if (ROOT / f"weights/{name}.pt").exists():      # the second network is optional: its line is left out if it was not trained
+            guesses[label] = evaluate.predict(load(ROOT / f"weights/{name}.pt")[0], drive, frames, "cpu", size)
     guesses["Two cameras, stereo matching (87% of points)"] = evaluate.semi_global_matching(drive, frames)
     keep = [(t > metrics.MIN_DEPTH) & (t < 80) & metrics.crop(*t.shape) for t in truths]
     truth = np.concatenate([t[k] for t, k in zip(truths, keep)])
     figure, (error, cloud) = plt.subplots(1, 2, figsize=(12.5, 4.8))
     centres = np.sqrt(EDGES[:-1] * EDGES[1:])
     for label, colour in LINES.items():
+        if label not in guesses:
+            continue
         guess = np.concatenate([g[k] for g, k in zip(guesses[label], keep)])
         found = guess > 0
         values = [np.mean(np.abs(guess - truth)[found & (truth >= a) & (truth < b)] / truth[found & (truth >= a) & (truth < b)]) for a, b in zip(EDGES, EDGES[1:])]
@@ -68,7 +73,7 @@ def main(every=2):
     figure.colorbar(image, ax=cloud, label="points")
     figure.tight_layout()
     (ROOT / "docs").mkdir(exist_ok=True)
-    figure.savefig(ROOT / "docs/error_by_distance.png", dpi=130)
+    figure.savefig(ROOT / "docs/error_by_distance.png", dpi=130, metadata={"Software": None})
     print("wrote docs/error_by_distance.png")
 
 
